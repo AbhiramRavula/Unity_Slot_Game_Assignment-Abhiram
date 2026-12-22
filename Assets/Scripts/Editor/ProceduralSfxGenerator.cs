@@ -23,11 +23,11 @@ namespace SlotGame.Editor
                 Directory.CreateDirectory(SoundsFolder);
             }
 
-            WriteWav(Path.Combine(SoundsFolder, "lever_pull.wav"), GenerateSweep(180f, 90f, 0.14f, 0.45f));
-            WriteWav(Path.Combine(SoundsFolder, "reel_tick.wav"), GenerateClick(620f, 0.03f, 0.25f));
-            WriteWav(Path.Combine(SoundsFolder, "reel_stop.wav"), GenerateSweep(150f, 65f, 0.10f, 0.55f));
-            WriteWav(Path.Combine(SoundsFolder, "win_fanfare.wav"), GenerateArpeggio(new[] { 523.25f, 659.25f, 783.99f, 1046.50f }, 0.11f, 0.5f));
-            WriteWav(Path.Combine(SoundsFolder, "respin_chime.wav"), GenerateArpeggio(new[] { 440f, 554.37f, 659.25f }, 0.09f, 0.4f));
+            WriteWav(Path.Combine(SoundsFolder, "lever_pull.wav"), GenerateSweep(210f, 75f, 0.20f, 0.95f));
+            WriteWav(Path.Combine(SoundsFolder, "reel_tick.wav"), GenerateClick(720f, 0.035f, 0.80f));
+            WriteWav(Path.Combine(SoundsFolder, "reel_stop.wav"), GenerateSweep(180f, 55f, 0.14f, 0.95f));
+            WriteWav(Path.Combine(SoundsFolder, "win_fanfare.wav"), GenerateJackpotFanfare(0.98f));
+            WriteWav(Path.Combine(SoundsFolder, "respin_chime.wav"), GenerateArpeggio(new[] { 440f, 554.37f, 659.25f, 880f }, 0.12f, 0.92f));
 
             AssetDatabase.Refresh();
             Debug.Log($"[ProceduralSfxGenerator] Generated 5 retro WAV clips in {SoundsFolder}.");
@@ -46,6 +46,51 @@ namespace SlotGame.Editor
                 phase += (2f * Mathf.PI * freq) / SampleRate;
                 float env = 1f - t;
                 samples[i] = Mathf.Sin(phase) * env * volume;
+            }
+
+            return samples;
+        }
+
+        private static float[] GenerateJackpotFanfare(float volume)
+        {
+            float[] notes = { 523.25f, 659.25f, 783.99f, 1046.50f, 1318.51f, 1567.98f };
+            float noteDur = 0.095f;
+            float chordDur = 1.05f;
+
+            int noteSamples = Mathf.CeilToInt(SampleRate * noteDur);
+            int chordSamples = Mathf.CeilToInt(SampleRate * chordDur);
+            float[] samples = new float[notes.Length * noteSamples + chordSamples];
+
+            // Part 1: Fast ascending coin-rush arpeggio
+            for (int n = 0; n < notes.Length; n++)
+            {
+                float freq = notes[n];
+                int offset = n * noteSamples;
+                for (int i = 0; i < noteSamples; i++)
+                {
+                    float t = (float)i / noteSamples;
+                    float env = Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 1.3f)) * (1f - 0.2f * t);
+                    float tone = 0.65f * Mathf.Sin(2f * Mathf.PI * freq * i / SampleRate)
+                               + 0.35f * Mathf.Sin(4f * Mathf.PI * freq * i / SampleRate);
+                    samples[offset + i] = tone * env * volume;
+                }
+            }
+
+            // Part 2: Big sustained C-major triumph chord (C5 + E5 + G5 + C6)
+            float[] chordFreqs = { 523.25f, 659.25f, 783.99f, 1046.50f };
+            int chordOffset = notes.Length * noteSamples;
+            for (int i = 0; i < chordSamples; i++)
+            {
+                float t = (float)i / chordSamples;
+                float env = Mathf.Min(1f, t * 18f) * Mathf.Pow(1f - t, 1.35f);
+                float sum = 0f;
+                for (int c = 0; c < chordFreqs.Length; c++)
+                {
+                    sum += 0.25f * Mathf.Sin(2f * Mathf.PI * chordFreqs[c] * i / SampleRate);
+                    sum += 0.08f * Mathf.Sin(4f * Mathf.PI * chordFreqs[c] * i / SampleRate);
+                }
+
+                samples[chordOffset + i] = Mathf.Clamp(sum * env * volume * 1.3f, -1f, 1f);
             }
 
             return samples;

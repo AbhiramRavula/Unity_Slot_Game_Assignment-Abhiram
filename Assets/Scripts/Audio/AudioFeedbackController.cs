@@ -17,7 +17,7 @@ namespace SlotGame.Audio
 
         [Header("Volume")]
         [Range(0f, 1f)]
-        [SerializeField] private float masterVolume = 0.85f;
+        [SerializeField] private float masterVolume = 1.0f;
 
         private AudioSource _source;
         private bool _isMuted;
@@ -28,6 +28,7 @@ namespace SlotGame.Audio
         {
             _source = GetComponent<AudioSource>();
             _source.playOnAwake = false;
+            _source.volume = 1.0f;
         }
 
         public void ToggleMute()
@@ -36,11 +37,11 @@ namespace SlotGame.Audio
             _source.mute = _isMuted;
         }
 
-        public void PlayLeverPull() => PlayOneShot(leverPullClip, 0.9f);
-        public void PlayReelTick() => PlayOneShot(reelTickClip, 0.35f);
-        public void PlayReelStop() => PlayOneShot(reelStopClip, 0.95f);
+        public void PlayLeverPull() => PlayOneShot(leverPullClip, 1.0f);
+        public void PlayReelTick() => PlayOneShot(reelTickClip, 0.65f);
+        public void PlayReelStop() => PlayOneShot(reelStopClip, 1.0f);
         public void PlayWinFanfare() => PlayOneShot(winFanfareClip, 1.0f);
-        public void PlayRespinChime() => PlayOneShot(respinChimeClip, 0.9f);
+        public void PlayRespinChime() => PlayOneShot(respinChimeClip, 1.0f);
 
         private void PlayOneShot(AudioClip clip, float scale)
         {

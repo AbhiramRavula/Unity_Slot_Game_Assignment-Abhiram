@@ -70,5 +70,10 @@ namespace SlotGame.Core
             Credits = _startingCredits;
             OnCreditsChanged?.Invoke(Credits);
         }
+
+        public void LoadSavedCredits(int savedAmount)
+        {
+            Credits = Math.Max(0, savedAmount);
+        }
     }
 }

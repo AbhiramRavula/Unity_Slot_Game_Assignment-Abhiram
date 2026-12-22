@@ -30,12 +30,16 @@ namespace SlotGame.Machine
         [SerializeField] private WinCelebrationView winCelebration;
         [SerializeField] private AudioFeedbackController audioController;
 
+        private const string CreditsPrefKey = "SlotGame_Credits";
+        private const string BestWinPrefKey = "SlotGame_BestWin";
+
         private WalletManager _wallet;
         private SlotOutcomeEvaluator _evaluator;
         private SlotGameState _state = SlotGameState.Idle;
 
         private int _winStreak;
         private int _lastWinAmount;
+        private int _bestWinAmount;
         private bool _quickStopRequested;
         private Coroutine _spinSequenceRoutine;
 
@@ -43,11 +47,18 @@ namespace SlotGame.Machine
 
         private void Awake()
         {
+            _bestWinAmount = PlayerPrefs.GetInt(BestWinPrefKey, 0);
+
             _wallet = new WalletManager(
                 machineConfig.startingCredits,
                 machineConfig.betSteps,
                 machineConfig.defaultBetIndex
             );
+
+            if (PlayerPrefs.HasKey(CreditsPrefKey))
+            {
+                _wallet.LoadSavedCredits(PlayerPrefs.GetInt(CreditsPrefKey, machineConfig.startingCredits));
+            }
             _evaluator = new SlotOutcomeEvaluator(new SystemRandomGenerator());
 
             // Initialize reels with staggered default symbols so the machine looks vibrant at launch.
@@ -179,8 +190,16 @@ namespace SlotGame.Machine
             SetState(SlotGameState.Stopping);
 
             // Stop reels left-to-right with stagger (or fast stagger on quick-stop).
+            bool nearMissSuspense = targetIndices.Length >= 2 && targetIndices[0] == targetIndices[1];
             for (int i = 0; i < reels.Length; i++)
             {
+                // Add dramatic suspense pause before Reel 3 stops when Reels 1 & 2 match.
+                if (i == 2 && nearMissSuspense && !_quickStopRequested)
+                {
+                    hudView?.SetWinDisplay(0, "MATCHING PAIR! HOLD ON...");
+                    yield return new WaitForSeconds(0.55f);
+                }
+
                 bool reelFinished = false;
                 reels[i].StopAt(targetIndices[i], () =>
                 {
@@ -256,6 +275,12 @@ namespace SlotGame.Machine
             {
                 _winStreak++;
                 _lastWinAmount = result.Payout;
+                if (result.Payout > _bestWinAmount)
+                {
+                    _bestWinAmount = result.Payout;
+                    PlayerPrefs.SetInt(BestWinPrefKey, _bestWinAmount);
+                }
+
                 _wallet.AddWinnings(result.Payout);
 
                 SetState(SlotGameState.Celebrating);
@@ -311,6 +336,8 @@ namespace SlotGame.Machine
 
         private void HandleCreditsChanged(int credits)
         {
+            PlayerPrefs.SetInt(CreditsPrefKey, credits);
+            PlayerPrefs.Save();
             hudView?.SetCredits(credits);
         }
 
@@ -321,7 +348,7 @@ namespace SlotGame.Machine
 
         private void RefreshAllUI()
         {
-            hudView?.SetCredits(_wallet.Credits);
+            hudView?.SetCredits(_wallet.Credits, immediate: true);
             hudView?.SetBet(_wallet.CurrentBet, _wallet.CanDecreaseBet, _wallet.CanIncreaseBet);
             hudView?.SetWinDisplay(_lastWinAmount, "PULL LEVER OR SPIN!");
             hudView?.SetStreak(_winStreak, paytableConfig.enableStreakMultiplier);

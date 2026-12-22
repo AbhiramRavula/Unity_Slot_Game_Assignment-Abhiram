@@ -30,10 +30,12 @@ namespace SlotGame.Editor
             DestroyIfExists("EventSystem");
             DestroyIfExists("AudioController");
 
-            // Ensure Main Camera is configured for crisp 2D UI.
+            // Ensure Main Camera is configured for crisp 2D UI + ParticleSystem rendering.
             Camera mainCam = Camera.main;
             if (mainCam != null)
             {
+                mainCam.orthographic = true;
+                mainCam.orthographicSize = 540f;
                 mainCam.clearFlags = CameraClearFlags.SolidColor;
                 mainCam.backgroundColor = new Color(0.06f, 0.04f, 0.14f, 1f);
             }
@@ -41,10 +43,15 @@ namespace SlotGame.Editor
             // 1. EventSystem with InputSystemUIInputModule (Unity 6 Input System).
             GameObject esGo = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            // 2. Canvas (1920x1080 Reference Resolution).
+            // 2. Canvas (1920x1080 Reference Resolution, ScreenSpaceCamera so ParticleSystem renders over UI).
             GameObject canvasGo = new GameObject("SlotGameCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             Canvas canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.renderMode = mainCam != null ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
+            if (mainCam != null)
+            {
+                canvas.worldCamera = mainCam;
+                canvas.planeDistance = 100f;
+            }
 
             CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -175,8 +182,11 @@ namespace SlotGame.Editor
             cbBg.sprite = boxSprite;
             cbBg.raycastTarget = false;
             TMP_Text celebTxt = CreateText(celebBanner.transform, "CelebrationText", Vector2.zero, new Vector2(600f, 80f), "BIG WIN! +500", 42, new Color(1f, 0.9f, 0.2f));
+            GameObject particleHost = CreateUIObject("UiParticles", celebGo.transform);
+            StretchFull(particleHost.GetComponent<RectTransform>());
             SetField(winCelebView, "bannerRoot", celebBanner);
             SetField(winCelebView, "celebrationText", celebTxt);
+            SetField(winCelebView, "particleContainer", particleHost.GetComponent<RectTransform>());
             celebBanner.SetActive(false);
 
             // 8. Paytable Popup.
@@ -365,6 +375,7 @@ namespace SlotGame.Editor
             rt.sizeDelta = size;
 
             TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+            if (TMP_Settings.defaultFontAsset != null) tmp.font = TMP_Settings.defaultFontAsset;
             tmp.text = text;
             tmp.fontSize = fontSize;
             tmp.fontStyle = FontStyles.Bold;
@@ -372,6 +383,62 @@ namespace SlotGame.Editor
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.raycastTarget = false;
             return tmp;
+        }
+
+        private static ParticleSystem CreateWinParticleSystem(Transform parent)
+        {
+            GameObject psGo = CreateUIObject("WinParticles", parent);
+            RectTransform rt = psGo.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(0f, 30f);
+
+            ParticleSystem ps = psGo.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = 1.8f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.0f, 1.7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(320f, 760f);
+            main.startSize = new ParticleSystem.MinMaxCurve(32f, 68f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.94f, 0.35f), new Color(1f, 0.55f, 0.12f));
+            main.gravityModifier = 0.7f;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[]
+            {
+                new ParticleSystem.Burst(0f, 70),
+                new ParticleSystem.Burst(0.20f, 55),
+                new ParticleSystem.Burst(0.45f, 45)
+            });
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = 220f;
+
+            var colorOverLifetime = ps.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            Gradient grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(new Color(1f, 0.95f, 0.5f), 0f), new GradientColorKey(new Color(1f, 0.65f, 0.1f), 0.7f), new GradientColorKey(new Color(1f, 0.4f, 0.1f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0f, 1f) }
+            );
+            colorOverLifetime.color = new ParticleSystem.MinMaxGradient(grad);
+
+            var sizeOverLifetime = ps.sizeOverLifetime;
+            sizeOverLifetime.enabled = true;
+            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.6f, 1f, 0f));
+
+            var renderer = psGo.GetComponent<ParticleSystemRenderer>();
+            renderer.sortingOrder = 10;
+            Material defaultParticleMat = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Particle.mat");
+            if (defaultParticleMat != null)
+            {
+                renderer.sharedMaterial = defaultParticleMat;
+            }
+
+            return ps;
         }
 
         private static GameObject CreateUIObject(string name, Transform parent)

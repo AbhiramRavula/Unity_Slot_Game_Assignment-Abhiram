@@ -50,12 +50,48 @@ namespace SlotGame.UI
                 muteButton.onClick.AddListener(HandleToggleMute);
         }
 
-        public void SetCredits(int credits)
+        private int _displayedCredits;
+        private int _targetCredits;
+        private Coroutine _creditsRollRoutine;
+
+        public void SetCredits(int credits, bool immediate = false)
         {
-            if (creditsText != null)
+            _targetCredits = credits;
+            if (creditsText == null) return;
+
+            if (immediate || !gameObject.activeInHierarchy)
             {
+                _displayedCredits = credits;
                 creditsText.text = credits.ToString("N0");
+                return;
             }
+
+            if (_creditsRollRoutine != null)
+            {
+                StopCoroutine(_creditsRollRoutine);
+            }
+
+            _creditsRollRoutine = StartCoroutine(RollCreditsCoroutine());
+        }
+
+        private System.Collections.IEnumerator RollCreditsCoroutine()
+        {
+            int start = _displayedCredits;
+            float duration = 0.45f;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                _displayedCredits = Mathf.RoundToInt(Mathf.Lerp(start, _targetCredits, t));
+                creditsText.text = _displayedCredits.ToString("N0");
+                yield return null;
+            }
+
+            _displayedCredits = _targetCredits;
+            creditsText.text = _targetCredits.ToString("N0");
+            _creditsRollRoutine = null;
         }
 
         public void SetBet(int bet, bool canDecrease, bool canIncrease)
