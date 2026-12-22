@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0363bb07650813c439b3b244a6279223, type: 3}
+  m_Name: PaytableConfig
+  m_EditorClassIdentifier: SlotGame.Runtime::SlotGame.Config.PaytableConfig
+  symbols:
+  - {fileID: 11400000, guid: f67e1e0a69336b94bb0e8b3db45504f2, type: 2}
+  - {fileID: 11400000, guid: 059d5149cf8a4aa47b992ab53dd824a7, type: 2}
+  - {fileID: 11400000, guid: fc197030acee71445a151007380a2900, type: 2}
+  - {fileID: 11400000, guid: 81fe191d3b86a434f89019b66fa2aba6, type: 2}
+  enableStreakMultiplier: 1
+  maxStreakMultiplier: 3
+  enableTwoOfAKindJackpotRespin: 1
