@@ -1,0 +1,84 @@
+# Unity Slot Game Assignment
+
+## 📄 Overview
+
+Welcome to the Slot Game Assignment. This test is designed to evaluate your understanding of Unity, animation, randomization (RNG), clean code structure, and best practices in game development. You are required to implement a basic slot machine game using the **assets provided** and following the **feature requirements** listed below.
+
+---
+
+## 📦 Asset Link
+
+The game assets can be found here:
+
+🔗 **[Asset & Design Document Download Link]** 
+
+---
+
+## 🎮 Game Features & Requirements
+
+You are expected to build a playable **slot machine game** with the following features:
+
+- ✅ **Winning Logic**: Player wins when **all slots** have the **same symbol**.
+- ✅ **Smooth Reel Animations**: Implement **realistic and smooth spinning animations** for reels.
+- ✅ **Clean Symbol Display**: Ensure clarity and consistency in **symbol design and alignment**.
+- ✅ **Randomized Outcomes**: Use a proper **Random Number Generator (RNG)** to ensure unpredictability and fairness.
+- ✅ **Winning Combinations & Payouts**: Define clear win conditions and simulate **payouts** accordingly.
+- ✅ **Bonus Features (Optional)**: Add any **bonus symbols or features** inspired by classic slot games to showcase your creativity.
+
+---
+
+## 🧠 Technical Expectations
+
+- 🔧 **Engine**: Unity
+- 📐 **Structure**: Use **Object-Oriented Programming** principles with **meaningful class and variable names**.
+- 🧹 **Code Quality**: Ensure code is **clean**, **well-commented**, and follows **standard coding conventions**.
+- 📁 **Folder Organization**: Maintain a **clear project folder structure**, separating assets, scripts, prefabs, etc.
+- 📝 **Comments & Notes**: Annotate critical sections of the code with comments to explain complex logic or assumptions.
+
+---
+
+## 🚀 Submission Guidelines
+
+You are required to:
+
+1. **Create a public GitHub repository** for your project.
+2. **Push the full Unity project** to the repository.
+3. Include a **WebGL build** of the game inside the repo (e.g., `/Build/WebGL` folder).
+4. Add a **`README.md`** file with:
+    - Game Overview
+    - Instructions to Run WebGL Build
+    - Bonus Features (if any)
+    - Your Thought Process or Approach
+5. Ensure your **Git commit history reflects meaningful progress** (avoid one large commit).
+6. Maintain a **well-organized project structure**, with folders for:
+    - `Assets/Scripts/`
+    - `Assets/Prefabs/`
+    - `Assets/Animations/`
+    - `Assets/UI/`
+    - `Assets/Sounds/` *(if applicable)*
+7. Submit the **link to the GitHub repository** when done.
+
+---
+
+## 📬 Questions?
+
+If you have any questions or need clarification during the test, feel free to reach out.
+
+---
+
+## ✅ Evaluation Criteria
+
+We will evaluate your submission based on the following:
+
+| Criteria | Weight |
+| --- | --- |
+| Core Functionality Implementation | ★★★★☆ |
+| Code Cleanliness & Structure | ★★★★☆ |
+| Reel Animation & Game Feel | ★★★☆☆ |
+| Git Commit History & Repo Quality | ★★★☆☆ |
+| Bonus Features / Creative Additions | ★★☆☆☆ |
+| UI/UX Clarity | ★★☆☆☆ |
+
+---
+
+Good luck, and have fun building your slot game! 🎮✨
