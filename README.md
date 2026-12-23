@@ -2,6 +2,9 @@
 
 A 3-reel classic slot machine game built in **Unity 6 (`6000.7.0f1`)** with URP and uGUI for the Unity Developer Intern assignment.
 
+- **Play Online (Unity Play)**: https://play.unity.com/en/games/03d73e8f-8a97-426b-b9f7-4c3cab05cb31/slot-machine
+- **WebGL Build ZIP**: [`Build/WebGL.zip`](https://github.com/AbhiramRavula/Unity_Slot_Game_Assignment-Abhiram/blob/main/Build/WebGL.zip)
+
 ---
 
 ## Game Overview
